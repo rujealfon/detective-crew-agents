@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-AGENTS = ("runner", "fixer", "inspector", "consultant", "explore")
+AGENTS = ("fixer", "inspector", "consultant", "explore")
 
 
 def read(relative):

@@ -29,7 +29,7 @@ class UninstallTests(unittest.TestCase):
         installed = self.run_command()
         self.assertEqual(installed.returncode, 0, installed.stderr)
         self.installed_files = [path for path in self.home.rglob("*") if path.is_file()]
-        self.assertEqual(len(self.installed_files), 25)
+        self.assertEqual(len(self.installed_files), 24)
 
     def test_codex_token_reference_is_installed_and_removed(self):
         reference = self.home / ".codex/docs/token-usage.md"
@@ -85,8 +85,9 @@ class UninstallTests(unittest.TestCase):
         self.write_pre_revert_install()
         retired = [name for name in PRE_REVERT if "chief-inspector" in name]
         self.assertEqual(len(retired), 4)
-        runner = ".claude/agents/runner.md"
-        sources = {**POLICIES, runner: "claude/runner.md"}
+        # The Claude runner was retired later, so the update retires it too.
+        retired.append(".claude/agents/runner.md")
+        sources = dict(POLICIES)
         # A file whose current source matches the old release is left in place without a backup.
         replaced = {name: source for name, source in sources.items() if (ROOT / source).read_text() != PRE_REVERT[name]}
         unchanged = [name for name in sources if name not in replaced]
@@ -875,7 +876,7 @@ class UninstallTests(unittest.TestCase):
         self.assertIn("Preserved", removed.stdout)
 
     def test_symlinks_and_directories_are_preserved(self):
-        target = self.home / ".claude/agents/runner.md"
+        target = self.home / ".claude/agents/consultant.md"
         external = Path(self.directory.name) / "external.md"
         external.write_bytes(target.read_bytes())
         target.unlink()
@@ -951,7 +952,6 @@ class UninstallTests(unittest.TestCase):
         result = self.run_command("--tool", "claude", "--uninstall")
         self.assertEqual(result.returncode, 0, result.stderr)
         removed = {
-            ".claude/agents/runner.md",
             ".claude/agents/fixer.md",
             ".claude/agents/inspector.md",
             ".claude/agents/consultant.md",
@@ -1018,7 +1018,7 @@ class UninstallTests(unittest.TestCase):
         self.assertIn("Install scope", output)
         self.assertIn("Selected: all", output)
         self.assertGreaterEqual(output.count("●"), len(("codex", "claude", "opencode", "grok")) + 1)
-        self.assertEqual(len(self.installed_relative_paths(home)), 25)
+        self.assertEqual(len(self.installed_relative_paths(home)), 24)
 
     def test_interactive_update_confirms_the_highlighted_scope(self):
         before = {path: path.read_bytes() for path in self.installed_files}
@@ -1055,7 +1055,7 @@ class UninstallTests(unittest.TestCase):
         self.assertEqual(returncode, 0, output)
         self.assertIn("Uninstall scope", output)
         self.assertIn("Selected: claude", output)
-        self.assertFalse((self.home / ".claude/agents/runner.md").exists())
+        self.assertFalse((self.home / ".claude/agents/fixer.md").exists())
         self.assertTrue((self.home / ".grok/agents/runner.md").is_file())
         self.assertTrue((self.home / ".codex/agents/runner.toml").is_file())
 
@@ -1094,7 +1094,7 @@ class UninstallTests(unittest.TestCase):
         )
         self.assertEqual(returncode, 0, output)
         self.assertIn("Selected: all", output)
-        self.assertEqual(len(self.installed_relative_paths(home)), 25)
+        self.assertEqual(len(self.installed_relative_paths(home)), 24)
 
     def test_interactive_cancel_is_red_and_changes_nothing(self):
         home = self.fresh_home("interactive-cancel")
