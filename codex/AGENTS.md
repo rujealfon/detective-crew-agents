@@ -23,8 +23,9 @@ integration, and final verification in the primary agent. Respect requests to wo
   (`fork_turns: "none"`, or the closest fresh-context equivalent) once at high
   effort on a settled diff touching migrations, auth, tenant isolation, payment or
   financial records, how audit entries or sensitive data are written or revealed,
-  or data deletion. Give it no earlier findings; rerun only if a fix touches those
-  types; report that it ran and what it found.
+  or data deletion. Give it no earlier findings; rerun only if a fix touches one
+  of those types the earlier review did not cover; report that it ran and what
+  it found.
 - Workers run focused checks, and data-writing checks only against disposable data
   (the repo's documented test setup when neither shared nor persistent, or a scratch
   database), never shared or persistent databases or one another running worker

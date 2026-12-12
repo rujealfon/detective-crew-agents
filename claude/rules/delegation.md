@@ -2,10 +2,14 @@
 
 Apply this delegation policy in Claude Code sessions.
 
-This policy is my standing, explicit request to start the agents it names
-(`runner`, `Explore`, `fixer`, `inspector`, `consultant`). Do not wait for me
-to ask again in the session. If a session instruction still stops you from
-starting one, say so in your reply and name the agent you would have used.
+This policy authorizes you to start the agents it names (`runner`, `Explore`,
+`fixer`, `inspector`, `consultant`) whenever its conditions for delegating
+hold, without waiting for me to ask again in the session. It permits
+delegation; it does not require it, except for the reviews it requires below.
+Each subagent re-reads context and you then re-read its report, so delegate
+optional work only when the payoff clearly exceeds that overhead. If a session
+instruction still stops you from starting one, say so in your reply and name
+the agent you would have used.
 
 When acting as the primary agent, delegate independent work when it materially
 improves speed or quality. Handle small tasks directly and keep orchestration,
@@ -48,8 +52,9 @@ tasks.
      override at high effort and a budget of about 30 tool calls.
   2. Give it the usual inspector inputs, including the baseline, but not earlier
      inspector findings.
-  3. Review fix diffs with the default inspector; rerun the Opus review only if
-     a fix itself touches an Opus type.
+  3. Review fix diffs with the default inspector. Rerun the Opus review only
+     when a fix touches an Opus-type area the earlier Opus review did not
+     cover; a fix that stays within the reviewed change does not count.
   4. Report in your summary that the Opus review ran and what it found.
 - Use `consultant` before recommending on an architecture or design decision that
   is hard to reverse: a data model, a public API or integration contract, rewriting
