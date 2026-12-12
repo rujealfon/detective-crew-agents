@@ -203,7 +203,6 @@ def main():
         ("codex/default.toml", ".codex/agents/default.toml"),
         ("codex/AGENTS.md", ".codex/AGENTS.md"),
         ("codex/docs/token-usage.md", ".codex/docs/token-usage.md"),
-        ("claude/runner.md", ".claude/agents/runner.md"),
         ("claude/fixer.md", ".claude/agents/fixer.md"),
         ("claude/inspector.md", ".claude/agents/inspector.md"),
         ("claude/consultant.md", ".claude/agents/consultant.md"),
@@ -243,6 +242,7 @@ def main():
         ("claude", ".claude/docs/opus-review.md"),
         ("opencode", ".config/opencode/docs/deep-review.md"),
         ("opencode", ".config/opencode/agents/deep-inspector.md"),
+        ("claude", ".claude/agents/runner.md"),
     ]
     prompted = not args.tool and sys.stdin.isatty() and sys.stdout.isatty()
     selected = resolve_tools(parser, args)

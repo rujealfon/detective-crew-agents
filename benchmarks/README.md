@@ -25,10 +25,10 @@ hardcodes medium effort (`--effort medium` for Claude, `model_reasoning_effort`
 for Codex) and records no cost field, only elapsed time and reported token
 usage, so a multi-effort trial needs the effort made a parameter first.
 
-[`tools/benchmark-inspector.py`](../tools/benchmark-inspector.py) and
-[`tools/benchmark-runner.py`](../tools/benchmark-runner.py) take the model and
-effort per arm, record the CLI-reported cost, and score a fenced JSON verdict.
-Both offer `--dry-run`, `--repeats`, `--limit` and `--output`.
+[`tools/benchmark-inspector.py`](../tools/benchmark-inspector.py) takes the
+model and effort per arm, records the CLI-reported cost, and scores a fenced
+JSON verdict. It offers `--dry-run`, `--repeats`, `--limit` and `--output`. The
+runner harness used in the 2026-11-11 trial was removed with Claude's `runner`.
 
 ## Method for a model or effort trial
 

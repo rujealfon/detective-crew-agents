@@ -29,7 +29,6 @@ detective-crew-agents/
 │   ├── explore.md
 │   ├── fixer.md
 │   ├── inspector.md
-│   ├── runner.md
 │   └── rules/
 │       └── delegation.md
 ├── opencode/

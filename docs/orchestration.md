@@ -96,7 +96,7 @@ validation results.
 
 ## Claude orchestration
 
-The five custom roles complement Claude's built-in agents. Keep coordination,
+The four custom roles complement Claude's built-in agents. Keep coordination,
 scope decisions, integration, and final verification in the primary
 conversation.
 
@@ -133,10 +133,10 @@ scripted replacement.
 
 The built-in Plan skips CLAUDE.md, so include relevant project constraints in
 its assignments. Fixers retain inherited tools for project-specific workflows
-but cannot spawn further subagents through Agent. Runner, Explore, inspector, and
+but cannot spawn further subagents through Agent. Explore, inspector, and
 consultant use explicit inspection tool lists, which also exclude shell, edits,
 and MCP tools. Send work requiring those tools to the primary agent or a
-suitably scoped fixer. The five custom agents have configured model and effort
+suitably scoped fixer. The four custom agents have configured model and effort
 defaults. High-risk changes get a review from the default Inspector. Opus
 types get one Opus Inspector review at high effort, with a budget of about 30
 tool calls, instead of that default review. The delegation rule
@@ -155,9 +155,8 @@ delegating hold, without waiting to be asked again. Apart from the reviews it
 requires, it permits delegation and does not require it, because each subagent
 re-reads context and the primary re-reads its report. If a session instruction
 still blocks one, the primary agent says so and names the agent it would have
-used. The policy no longer routes lookups to `runner`: the primary does small
-lookups itself. The `runner` agent stays installed for anyone who asks for it
-by name.
+used. Claude has no `runner`: the primary does small lookups itself, and
+`--update` retires an installed `.claude/agents/runner.md` with a backup.
 
 Delegate implementation to `fixer` when the change splits into independent
 pieces that can each be built against a written spec, such as a feature built
@@ -422,7 +421,7 @@ reference](../codex/docs/token-usage.md) for matched-task measurement. Session
 handoffs and skill reuse are covered in the Codex policy.
 
 Claude agent files set a default `effort` in their frontmatter: medium for
-`runner`, `fixer`, and `Explore`, and high for `inspector` and `consultant`.
+`fixer` and `Explore`, and high for `inspector` and `consultant`.
 The delegation policy also asks the primary agent to pass a supported effort
 level through the Agent tool for each non-fork subagent invocation: medium for
 lookups, routine implementation, and tracing, and high for complex
