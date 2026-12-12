@@ -2,8 +2,8 @@
 
 Apply this delegation policy in Claude Code sessions.
 
-This policy authorizes you to start the agents it names (`runner`, `Explore`,
-`fixer`, `inspector`, `consultant`) whenever its conditions for delegating
+This policy authorizes you to start the agents it names (`Explore`, `fixer`,
+`inspector`, `consultant`) whenever its conditions for delegating
 hold, without waiting for me to ask again in the session. It permits
 delegation; it does not require it, except for the reviews it requires below.
 Each subagent re-reads context and you then re-read its report, so delegate
@@ -23,7 +23,6 @@ shapes, and the Opus types below. Short wording edits
 the user dictates, and wording fixes that make no claim about code, are small
 tasks.
 
-- Use `runner` for bounded read-only lookups, file discovery, and factual checks.
 - Use `Explore` (the crew's custom agent) for tracing behavior across the
   codebase and the built-in `Plan` for research during plan mode. Include
   relevant project constraints in a `Plan` assignment because it skips CLAUDE.md.
@@ -38,7 +37,8 @@ tasks.
 - Always review high-risk changes with the default inspector: renames that reach
   persisted names or codes, removing endpoints or access checks, and anything
   without a rollback. The Opus types get the Opus review below in its place. A
-  user's approval of a plan does not replace review.
+  user's approval of a plan does not replace review. This covers the first
+  review of a change; fixes for its findings follow the fix-diff rule below.
 - Opus types: migrations, including squashing or rewriting history;
   authentication or authorization, including sessions, tokens, and crypto;
   tenant isolation; payment, billing, or financial records, such as balances or
@@ -52,9 +52,9 @@ tasks.
      override at high effort and a budget of about 30 tool calls.
   2. Give it the usual inspector inputs, including the baseline, but not earlier
      inspector findings.
-  3. Review fix diffs with the default inspector. Rerun the Opus review only
-     when a fix touches an Opus-type area the earlier Opus review did not
-     cover; a fix that stays within the reviewed change does not count.
+  3. Check fix diffs yourself against the review's findings; do not start
+     another default inspector for them. Rerun the Opus review only if a fix
+     itself touches an Opus type.
   4. Report in your summary that the Opus review ran and what it found.
 - Use `consultant` before recommending on an architecture or design decision that
   is hard to reverse: a data model, a public API or integration contract, rewriting
@@ -133,9 +133,13 @@ tasks.
   type-check, and test suites once yourself, after integration, and never two
   test runs at once.
 - Integrate changes before reviewing the combined result. Use independent review
-  for meaningful changes and handle trivial edits directly.
+  for meaningful changes and handle trivial edits directly. When a fix diff only
+  addresses a review's findings, check it yourself against those findings
+  rather than starting another default inspector; a fix that goes beyond the
+  findings is a new change and gets reviewed as one. A fix that touches an Opus
+  type still gets the Opus review rerun.
 - Resolve missing context and scope dependencies in the primary agent, then resume
-  `runner`, `Explore`, `inspector`, `consultant`, `fixer`, or `general-purpose`
+  `Explore`, `inspector`, `consultant`, `fixer`, or `general-purpose`
   with `SendMessage` and the additional context. A foreground result may omit
   the agent ID; use the ID that sent the report. The built-in `Plan` is
   one-shot; start a new one. When a subagent returns partial, hits its turn

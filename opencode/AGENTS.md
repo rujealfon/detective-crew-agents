@@ -54,9 +54,8 @@ call. Wait for a service with a readiness check, not a fixed sleep.
      irreversible failures."
   2. Give it the usual inspector inputs, including the baseline, but not earlier
      inspector findings.
-  3. Review fix diffs with the default inspector. Rerun the deep review only
-     when a fix touches a deep-review area the earlier deep review did not
-     cover; a fix that stays within the reviewed change does not count.
+  3. Review fix diffs with the default inspector; rerun the deep review only if
+     a fix itself touches a deep-review type.
   4. Report in your summary that the deep review ran and what it found.
 - Use `consultant` before recommending on any architecture or design question: a
   choice between viable options, a data model, API, or integration decision, or a
