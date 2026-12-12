@@ -11,6 +11,10 @@ public interfaces, access checks, persisted data shapes, or tests. Short wording
 edits the user dictates, and wording fixes that make no claim about code, are
 small tasks.
 
+Background waits: after starting a subagent or a background command, end your turn.
+The completion notification resumes the session; never sleep, poll, or wait in a tool
+call. Wait for a service with a readiness check, not a fixed sleep.
+
 - Use `runner` for bounded lookups, file discovery, and factual checks.
 - Use the built-in `explore` agent for tracing behavior and dependencies across
   files without code edits. Require execution paths, evidence with file and
