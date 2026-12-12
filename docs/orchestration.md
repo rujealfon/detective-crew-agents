@@ -143,13 +143,18 @@ tool calls, instead of that default review. The delegation rule
 ([claude/rules/delegation.md](../claude/rules/delegation.md)) lists the Opus
 types and the four review steps (settled diff, no earlier findings, default
 inspector for fix diffs, report that it ran) right after the high-risk bullet.
+A fix that stays within the reviewed change does not trigger another Opus
+review; only a fix that touches an Opus-type area the earlier review did not
+cover does.
 Approving a plan does not replace review. Other custom agents use their
 configured models.
 
-The delegation rule is a standing request to start the agents it names
-(`runner`, `Explore`, `fixer`, `inspector`, `consultant`) without waiting to be
-asked again. If a session instruction still blocks one, the primary agent says
-so and names the agent it would have used.
+The delegation rule authorizes the primary agent to start the agents it names
+(`runner`, `Explore`, `fixer`, `inspector`, `consultant`) whenever its
+conditions for delegating hold, without waiting to be asked again. Apart from
+the reviews it requires, it permits delegation and does not require it, because
+each subagent re-reads context and the primary re-reads its report. If a session instruction still blocks one, the
+primary agent says so and names the agent it would have used.
 
 Delegate implementation to `fixer` when the change splits into independent
 pieces that can each be built against a written spec, such as a feature built
