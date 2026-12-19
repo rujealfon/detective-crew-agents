@@ -199,13 +199,13 @@ verification in the primary agent.
 The role table lives in the [README](../README.md#opencode-orchestration).
 
 Follow the [consultation and handoff guidance](#consultation-and-handoffs),
-using `explore` for codebase tracing. OpenCode uses three models. DeepSeek V4.1
+using `explore` for codebase tracing. OpenCode uses two models. DeepSeek V4.1
 Flash runs Runner, `explore`, and Fixer at high, and `general` at max. Claude
-Sonnet, through OpenCode's Claude Agent provider (`claude-agent/sonnet`), runs
-Inspector at high. Claude Opus runs Consultant at high, so reviews and advice
-always come from a different model family than the one that wrote the code.
-Inspector keeps high effort for review, and an unresolved design question gets
-the stronger model instead of more effort on the reviewer. The Claude Agent
+Opus, through OpenCode's Claude Agent provider (`claude-agent/opus`), runs
+Inspector at medium and Consultant at high, so reviews and advice always come
+from a different model family than the one that wrote the code. Inspector uses
+medium effort for review, and an unresolved design question gets higher effort
+on Consultant instead of more effort on the reviewer. The Claude Agent
 provider runs your local `claude` login, so reviews draw on the same plan limits
 as a Claude primary agent; it runs tool calls one at a time. Keep Inspector off
 DeepSeek: the deep review is an Inspector session, so moving Inspector to

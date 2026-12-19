@@ -1,7 +1,7 @@
 ---
 description: Independently reviews changes for correctness, regressions, security issues, and missing validation.
 mode: subagent
-model: claude-agent/sonnet#high
+model: claude-agent/opus#medium
 steps: 60
 permissions:
   - action: "*"

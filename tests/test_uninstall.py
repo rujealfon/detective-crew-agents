@@ -215,7 +215,7 @@ class UninstallTests(unittest.TestCase):
         for action in ("read", "glob", "grep", "webfetch", "websearch"):
             expected_permissions.extend((f"  - action: {action}", '    resource: "*"', '    effect: allow'))
         for agent, model in (("consultant", "claude-agent/opus#high"),
-                             ("inspector", "claude-agent/sonnet#high")):
+                             ("inspector", "claude-agent/opus#medium")):
             with self.subTest(agent=agent):
                 installed = self.home / f".config/opencode/agents/{agent}.md"
                 self.assertEqual(installed.read_bytes(), (ROOT / f"opencode/{agent}.md").read_bytes())
@@ -318,8 +318,7 @@ class UninstallTests(unittest.TestCase):
         self.assertNotIn("steps", agents["general"])
 
     def test_opencode_uses_only_deepseek_and_claude(self):
-        allowed = {"opencode-go/deepseek-v4.1-flash", "claude-agent/sonnet",
-                   "claude-agent/opus"}
+        allowed = {"opencode-go/deepseek-v4.1-flash", "claude-agent/opus"}
         models = []
         for agent in ("runner", "fixer", "inspector", "consultant"):
             text = (self.home / f".config/opencode/agents/{agent}.md").read_text()
@@ -329,7 +328,7 @@ class UninstallTests(unittest.TestCase):
         self.assertEqual({model.split("#", 1)[0] for model in models}, allowed)
         self.assertEqual(models[0], "opencode-go/deepseek-v4.1-flash#high")
         self.assertEqual(models[1], "opencode-go/deepseek-v4.1-flash#high")
-        self.assertEqual(models[2], "claude-agent/sonnet#high")
+        self.assertEqual(models[2], "claude-agent/opus#medium")
         self.assertEqual(models[3], "claude-agent/opus#high")
         self.assertEqual(config["agents"]["explore"]["model"], "opencode-go/deepseek-v4.1-flash#high")
 
