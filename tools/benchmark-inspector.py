@@ -18,9 +18,9 @@ TARGET, TEST = fixer.TARGET, fixer.TEST
 NOTICE = ('Seeded review benchmark, not a measure of real review quality. '
           'API token prices are not billed cost; any cost shown is the CLI-reported figure for these runs only.')
 ARMS = {
-    'sonnet-medium': ('claude-sonnet-5-5', 'medium'),
-    'sonnet-high': ('claude-sonnet-5-5', 'high'),
-    'opus-medium': ('claude-opus-5-5', 'medium'),
+    'sonnet-medium': ('claude-sonnet-5-6', 'medium'),
+    'sonnet-high': ('claude-sonnet-5-6', 'high'),
+    'opus-medium': ('claude-opus-5-6', 'medium'),
 }
 LINE_TOLERANCE = 3
 CLEAN_REQUIREMENT = 'Refactor without changing behavior.'

@@ -385,13 +385,13 @@ python3 tools/benchmark-fixer.py --provider claude --limit 1
 python3 tools/benchmark-fixer.py --provider claude
 ```
 
-With `--provider claude` it compares Sonnet 5.5 and Opus 5.5 at medium effort on
+With `--provider claude` it compares Sonnet 5.6 and Opus 5.6 at medium effort on
 the same five regressions, using `claude -p` with the body of `claude/fixer.md`
 written to the workspace as `CLAUDE.md`. Claude Code has no workspace-write
 sandbox, so isolation relies on a temporary directory plus a restricted tool
 list (Read, Edit, Write, Glob, Grep, and python3 through Bash; Agent
 disallowed). Usage is taken from the final `result` event. [Initial Claude trial
-results](../benchmarks/sonnet-opus-2026-10-28.md).
+results, on the 5.5 models](../benchmarks/sonnet-opus-2026-10-28.md).
 
 This is a repeatable smoke benchmark for scoped fixes. Use matched real project
 tasks and independent diff review before drawing broader quality conclusions.
