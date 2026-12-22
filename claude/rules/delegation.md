@@ -59,8 +59,9 @@ tasks.
 - Use `consultant` before recommending on an architecture or design decision that
   is hard to reverse: a data model, a public API or integration contract, rewriting
   migration history, or renaming domain concepts across packages. Answer other
-  design questions yourself: the consultant runs your model at higher effort, so
-  it earns its cost only where a wrong call is expensive. Also use it for a bug that has climbed the
+  design questions yourself: the consultant is a separate high-effort run that
+  starts without your context, so it earns its cost only where a wrong call is
+  expensive. Also use it for a bug that has climbed the
   escalation ladder below without a fix. It runs at its configured high effort.
   If a high answer did not fix the bug, first run the cheapest check the
   consultant named and resume it at high with the result. Do not raise

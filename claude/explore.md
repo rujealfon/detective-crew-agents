@@ -1,7 +1,7 @@
 ---
 name: Explore
 description: Use for read-only tracing of behavior and dependencies across the codebase. Returns conclusions with file:line references, not file dumps.
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 # Do not add Bash here: on macOS it removes Glob and Grep.
 tools: Read, Glob, Grep
 effort: medium

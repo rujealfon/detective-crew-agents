@@ -23,7 +23,7 @@ levels, and the fixer benchmark.
   Tracker for tracing.
 - `explore` is OpenCode's built-in subagent for tracing behavior, dependencies,
   and likely causes without code edits. Prefer Runner for bounded factual
-  lookups. Claude Code's custom `Explore` fills the same role on Sonnet 5.5.
+  lookups. Claude Code's custom `Explore` fills the same role on Sonnet 5.6.
 - `general` is OpenCode's built-in subagent for bounded mixed investigation and
   implementation when no specialist fits. Prefer Fixer for a defined change and
   Explore for tracing.
@@ -432,8 +432,7 @@ Restart Claude Code after updating to load the new agent definitions. [Claude
 subagent
 effort](https://code.claude.com/docs/en/sub-agents#choose-an-effort-level)
 
-Claude uses explicit `claude-haiku-5-5`, `claude-sonnet-5-5`, and
-`claude-opus-5-5` model IDs. OpenCode uses the `opencode-go` and
+Claude uses explicit `claude-sonnet-5-6` and `claude-opus-5-6` model IDs. OpenCode uses the `opencode-go` and
 `claude-agent` providers and encodes effort as a model variant, such as
 `#medium`, `#high`, `#xhigh`, or `#max`. The `claude-agent` provider needs
 Claude Code installed and signed in. Access

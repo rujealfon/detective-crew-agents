@@ -1,7 +1,7 @@
 ---
 name: fixer
 description: Use to implement a defined change or fix within assigned files and run relevant checks.
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 disallowedTools: Agent
 effort: medium
 ---
