@@ -432,10 +432,10 @@ Restart Claude Code after updating to load the new agent definitions. [Claude
 subagent
 effort](https://code.claude.com/docs/en/sub-agents#choose-an-effort-level)
 
-Claude uses explicit `claude-sonnet-5-6` and `claude-opus-5-6` model IDs. OpenCode uses the `opencode-go` and
-`claude-agent` providers and encodes effort as a model variant, such as
-`#medium`, `#high`, `#xhigh`, or `#max`. The `claude-agent` provider needs
-Claude Code installed and signed in. Access
+Claude uses explicit `claude-sonnet-5-6` and `claude-opus-5-6` model IDs.
+OpenCode uses the `opencode-go` and `claude-agent` providers and encodes effort
+as a model variant, such as `#medium`, `#high`, `#xhigh`, or `#max`. The
+`claude-agent` provider needs Claude Code installed and signed in. Access
 to these models and variants depends on your account and provider. Check that
 they are available before using the agents. OpenCode Go blocks DeepSeek until
 the workspace allows the Global region; see [install](install.md). [Claude
