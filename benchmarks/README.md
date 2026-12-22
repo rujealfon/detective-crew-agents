@@ -13,6 +13,10 @@ All are seeded smoke runs and say little about harder, unseeded work. In the
 inspector and runner trials every arm scored perfectly, so the current settings
 stay; a trial that separates the inspector arms needs harder seeds.
 
+The Claude trials ran on the 5.5 models. The Claude agents now use Sonnet 5.6
+and Opus 5.6 at the same effort levels, a same-tier update made without a new
+trial.
+
 ## Harness
 
 [`tools/benchmark-fixer.py`](../tools/benchmark-fixer.py) is the existing

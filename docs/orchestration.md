@@ -23,7 +23,7 @@ levels, and the fixer benchmark.
   Tracker for tracing.
 - `explore` is OpenCode's built-in subagent for tracing behavior, dependencies,
   and likely causes without code edits. Prefer Runner for bounded factual
-  lookups. Claude Code's custom `Explore` fills the same role on Sonnet 5.5.
+  lookups. Claude Code's custom `Explore` fills the same role on Sonnet 5.6.
 - `general` is OpenCode's built-in subagent for bounded mixed investigation and
   implementation when no specialist fits. Prefer Fixer for a defined change and
   Explore for tracing.
@@ -385,13 +385,13 @@ python3 tools/benchmark-fixer.py --provider claude --limit 1
 python3 tools/benchmark-fixer.py --provider claude
 ```
 
-With `--provider claude` it compares Sonnet 5.5 and Opus 5.5 at medium effort on
+With `--provider claude` it compares Sonnet 5.6 and Opus 5.6 at medium effort on
 the same five regressions, using `claude -p` with the body of `claude/fixer.md`
 written to the workspace as `CLAUDE.md`. Claude Code has no workspace-write
 sandbox, so isolation relies on a temporary directory plus a restricted tool
 list (Read, Edit, Write, Glob, Grep, and python3 through Bash; Agent
 disallowed). Usage is taken from the final `result` event. [Initial Claude trial
-results](../benchmarks/sonnet-opus-2026-10-28.md).
+results, on the 5.5 models](../benchmarks/sonnet-opus-2026-10-28.md).
 
 This is a repeatable smoke benchmark for scoped fixes. Use matched real project
 tasks and independent diff review before drawing broader quality conclusions.
@@ -432,11 +432,10 @@ Restart Claude Code after updating to load the new agent definitions. [Claude
 subagent
 effort](https://code.claude.com/docs/en/sub-agents#choose-an-effort-level)
 
-Claude uses explicit `claude-haiku-5-5`, `claude-sonnet-5-5`, and
-`claude-opus-5-5` model IDs. OpenCode uses the `opencode-go` and
-`claude-agent` providers and encodes effort as a model variant, such as
-`#medium`, `#high`, `#xhigh`, or `#max`. The `claude-agent` provider needs
-Claude Code installed and signed in. Access
+Claude uses explicit `claude-sonnet-5-6` and `claude-opus-5-6` model IDs.
+OpenCode uses the `opencode-go` and `claude-agent` providers and encodes effort
+as a model variant, such as `#medium`, `#high`, `#xhigh`, or `#max`. The
+`claude-agent` provider needs Claude Code installed and signed in. Access
 to these models and variants depends on your account and provider. Check that
 they are available before using the agents. OpenCode Go blocks DeepSeek until
 the workspace allows the Global region; see [install](install.md). [Claude

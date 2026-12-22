@@ -81,7 +81,7 @@ class BenchmarkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             with patch.object(benchmark, 'execute', side_effect=fake_execute), patch.object(
                     benchmark, 'evaluate', return_value={'exit_code': 0, 'timed_out': False, 'error': None}):
-                return benchmark.run_model('claude-opus-5-5', benchmark.MUTATIONS[0], b'broken\n', b'tests',
+                return benchmark.run_model('claude-opus-5-6', benchmark.MUTATIONS[0], b'broken\n', b'tests',
                                            b'Do not delegate', Path(temporary) / 'run', 180, provider='claude')
 
     def test_claude_usage_comes_from_result_event(self):
@@ -99,7 +99,7 @@ class BenchmarkTests(unittest.TestCase):
 
     def test_claude_dry_run_never_starts_model_and_alternates_claude_models(self):
         models = benchmark.PROVIDER_MODELS['claude']
-        self.assertEqual(models, ('claude-sonnet-5-5', 'claude-opus-5-5'))
+        self.assertEqual(models, ('claude-sonnet-5-6', 'claude-opus-5-6'))
         with tempfile.TemporaryDirectory() as temporary:
             for dry_run in (True, False):
                 with self.subTest(dry_run=dry_run), patch.object(benchmark, 'evaluate', side_effect=[

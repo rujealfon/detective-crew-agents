@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET = 'tools/session-usage.py'
 TEST = 'tests/test_session_usage.py'
 MODELS = ('gpt-6.1-terra', 'gpt-6.1-sol')
-PROVIDER_MODELS = {'codex': MODELS, 'claude': ('claude-sonnet-5-5', 'claude-opus-5-5')}
+PROVIDER_MODELS = {'codex': MODELS, 'claude': ('claude-sonnet-5-6', 'claude-opus-5-6')}
 INSTRUCTION_FILES = {'codex': 'AGENTS.md', 'claude': 'CLAUDE.md'}
 NOTICE = ('Seeded smoke benchmark, not a measure of real task quality. '
           'API token prices are not billed cost; no monetary estimate is calculated.')
