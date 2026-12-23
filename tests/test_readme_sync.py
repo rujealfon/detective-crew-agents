@@ -1,3 +1,4 @@
+import json
 import re
 import unittest
 from pathlib import Path
@@ -107,7 +108,60 @@ def role_table_configs(readme):
     return configs
 
 
+def opencode_settings():
+    """Return {agent: (model, effort, steps or None)} from the OpenCode sources."""
+    raw = {}
+    for agent in ("runner", "fixer", "inspector", "consultant"):
+        name = f"opencode/{agent}.md"
+        fields = parse_frontmatter(read(name), name)
+        raw[agent] = (fields["model"], fields.get("steps"))
+    for agent, fields in json.loads(read("opencode/opencode.jsonc"))["agents"].items():
+        raw[agent] = (fields["model"], fields.get("steps"))
+    return {
+        agent: (*model.split("#"), int(steps) if steps is not None else None)
+        for agent, (model, steps) in raw.items()
+    }
+
+
+def table_rows(text, first_header_cell):
+    """Return the rows of the only table with this first header cell, header included."""
+    lines = text.splitlines()
+    starts = [i for i, line in enumerate(lines) if line.startswith(f"| {first_header_cell} |")]
+    assert len(starts) == 1, f"README.md: expected one {first_header_cell!r} table, found {len(starts)}"
+    rows = []
+    for line in lines[starts[0]:]:
+        if not line.startswith("|"):
+            break
+        rows.append(split_row(line))
+    return [rows[0], *rows[2:]]
+
+
+OPENCODE_MODEL_NAMES = {
+    "opencode-go/deepseek-v4.1-flash": "DeepSeek V4.1 Flash",
+    "claude-agent/opus": "Claude Opus (Claude Agent)",
+}
+
+
 class ReadmeSyncTests(unittest.TestCase):
+    def test_opencode_model_table_matches_agent_files(self):
+        section = read("README.md").split("### Models per tool")[1].split("\n## ")[0]
+        header, *rows = table_rows(section, "Tool")
+        row = next(row for row in rows if row[0] == "OpenCode")
+        cells = dict(zip(header, row, strict=True))
+        for agent, (model, effort, _) in opencode_settings().items():
+            self.assertEqual(cells[f"`{agent}`"], f"`{model}`, {effort}", agent)
+
+    def test_opencode_role_table_matches_agent_files(self):
+        section = read("README.md").split("### OpenCode orchestration")[1].split("\n### ")[0]
+        configs = {row[0].strip("`"): row[2] for row in table_rows(section, "Agent")[1:]}
+        settings = opencode_settings()
+        self.assertEqual(sorted(configs), sorted(settings))
+        for agent, (model, effort, steps) in settings.items():
+            parts = configs[agent].split("; ")
+            self.assertEqual(parts[0], f"{OPENCODE_MODEL_NAMES[model]}, {effort}", agent)
+            documented = [part for part in parts if re.fullmatch(r"max \d+ steps", part)]
+            self.assertEqual(documented, [f"max {steps} steps"] if steps else [], agent)
+
     def test_model_table_matches_agent_files(self):
         table = model_table_settings(read("README.md"))
         self.assertEqual(sorted(table), sorted(AGENTS))
