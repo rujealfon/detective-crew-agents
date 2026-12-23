@@ -94,7 +94,7 @@ Chief picks it for each task when spawning.
 | --- | --- | --- |
 | `runner` | Bounded factual lookup or file discovery | DeepSeek V4.1 Flash, high; max 15 steps; inherited permissions |
 | `fixer` | Implement an agreed change and verify it | DeepSeek V4.1 Flash, high; max 300 steps; inherited permissions |
-| `inspector` | Review a supplied diff for concrete defects | Claude Sonnet (Claude Agent), high; max 60 steps; inspection tools |
+| `inspector` | Review a supplied diff for concrete defects | Claude Opus (Claude Agent), medium; max 60 steps; inspection tools |
 | `consultant` | Advise on architecture, design trade-offs, and stubborn bugs | Claude Opus (Claude Agent), high; max 30 steps; inspection tools |
 | `explore` | Trace behavior and dependencies across files | DeepSeek V4.1 Flash, high; max 60 steps; built-in exploration permissions |
 | `general` | Mixed investigation and implementation | DeepSeek V4.1 Flash, max; built-in general permissions |
@@ -102,10 +102,10 @@ Chief picks it for each task when spawning.
 Inspector and Consultant can only read, search, and fetch. `explore` and
 `general` are OpenCode's built-in agents with this setup's models.
 
-OpenCode uses three models. DeepSeek V4.1 Flash does the lookups and
-implementation, Claude Sonnet reviews through OpenCode's Claude Agent provider,
-and Claude Opus advises through the same provider, so Inspector never reviews
-code written by its own model. The Claude Agent provider runs your local
+OpenCode uses two models. DeepSeek V4.1 Flash does the lookups and
+implementation. Claude Opus, through OpenCode's Claude Agent provider, reviews
+at medium effort and advises at high, so Inspector never reviews code written by
+the crew's implementation model. The Claude Agent provider runs your local
 `claude` login and draws on that plan's usage limits. High-risk changes always
 get an Inspector review. The riskiest
 also get one deep review from a fresh Inspector session with a focus brief;
