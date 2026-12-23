@@ -8,7 +8,9 @@
   "files": [
     "bin",
     "install-agents.py",
+    "opencode_config.py",
     "previous-install-hashes.json",
+    "previous-opencode-agents.json",
     "codex",
     "claude",
     "opencode",

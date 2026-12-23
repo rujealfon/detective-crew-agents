@@ -12,24 +12,33 @@ import tempfile
 import termios
 import tty
 
+from opencode_config import CustomizedAgent, remove_agents, update_agents
+
 TOOLS = ("codex", "claude", "opencode", "grok")
+OPENCODE_CONFIG = "opencode/opencode.jsonc"
 
 
-def opencode_agents_match(installed, desired):
-    """Accept configured agent fields while preserving unrelated personal settings."""
+def write_backup(target, contents, stamp):
+    backup = target.with_name(target.name + ".bak-" + stamp)
+    # A personal config can hold credentials, so the backup is never more readable.
+    with os.fdopen(os.open(backup, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as output:
+        output.write(contents)
+    shutil.copymode(target, backup)
+    print(f"Backup: {backup}")
+
+
+def replace_file(target, contents):
+    """Replace a complete file, so an interrupted write cannot truncate it."""
+    temporary_path = None
     try:
-        config = json.loads(installed)
-        required = json.loads(desired)["agents"]
-    except (ValueError, UnicodeDecodeError):
-        return False
-    if not isinstance(config, dict) or not isinstance(config.get("agents"), dict):
-        return False
-    agents = config["agents"]
-    return all(
-        isinstance(agents.get(name), dict)
-        and all(agents[name].get(key) == value for key, value in settings.items())
-        for name, settings in required.items()
-    )
+        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as output:
+            temporary_path = Path(output.name)
+            output.write(contents)
+        shutil.copymode(target, temporary_path)
+        temporary_path.replace(target)
+    finally:
+        if temporary_path is not None and temporary_path.exists():
+            temporary_path.unlink()
 
 
 def read_menu_key(fd):
@@ -194,6 +203,9 @@ def main():
     source = Path(__file__).resolve().parent
     home = args.target_home.expanduser().resolve()
     previous = json.loads((source / "previous-install-hashes.json").read_text())
+    opencode_agents = json.loads((source / OPENCODE_CONFIG).read_text())["agents"]
+    previous_agents = json.loads((source / "previous-opencode-agents.json").read_text())
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     files = [
         ("codex/runner.toml", ".codex/agents/runner.toml"),
         ("codex/fixer.toml", ".codex/agents/fixer.toml"),
@@ -271,6 +283,26 @@ def main():
             digest = hashlib.sha256(installed).hexdigest()
             # Empty personal files can predate this setup; leave them in place.
             recognized = installed and (installed == current or digest in previous.get(relative_target, []))
+            if not recognized and installed and relative_source == OPENCODE_CONFIG:
+                # A personal config stays. Only the managed agent settings go.
+                try:
+                    remaining = remove_agents(installed, opencode_agents, previous_agents)
+                except CustomizedAgent as error:
+                    print(f"Preserved customized {error} agent: {target}")
+                    preserved = True
+                    continue
+                except ValueError:
+                    pass
+                else:
+                    if remaining == installed:
+                        print(f"No managed agent settings: {target}")
+                    elif args.dry_run:
+                        print(f"Would remove managed agent settings: {target}")
+                    else:
+                        write_backup(target, installed, stamp)
+                        replace_file(target, remaining)
+                        print(f"Removed managed agent settings: {target}")
+                    continue
             if not recognized:
                 print(f"Preserved customized or unrecognized file: {target}")
                 preserved = True
@@ -293,14 +325,24 @@ def main():
             parser.exit(1, f"Refusing to replace non-regular file: {target}\n")
         old = target.read_bytes() if target.exists() else None
         if old is not None and old != contents:
-            if relative_source == "opencode/opencode.jsonc" and opencode_agents_match(old, contents):
-                # Preserve the complete personal config, including its formatting.
-                changes.append((target, old, old))
-                continue
             digest = hashlib.sha256(old).hexdigest()
             if digest not in previous.get(relative_target, []):
-                parser.exit(1, f"Unrecognized existing instructions or agent; preserved unchanged: {target}\n")
-            if not args.update:
+                if relative_source != OPENCODE_CONFIG:
+                    parser.exit(1, f"Unrecognized existing instructions or agent; preserved unchanged: {target}\n")
+                # Edit only the managed agent settings in a personal config.
+                try:
+                    contents = update_agents(old, opencode_agents, previous_agents)
+                except CustomizedAgent as error:
+                    parser.exit(1, f"Customized {error} agent; preserved unchanged: {target}\n")
+                except ValueError as error:
+                    parser.exit(1, f"Unrecognized config ({error}); preserved unchanged: {target}\n")
+                if old != contents and not args.update:
+                    parser.exit(
+                        1,
+                        f"Managed agent settings need an update in {target}. Rerun with --update "
+                        "to back up the file and edit only those settings.\n",
+                    )
+            if old != contents and not args.update:
                 parser.exit(1, f"Recognized earlier setup at {target}. Rerun with --update to back up and replace it.\n")
         changes.append((target, contents, old))
 
@@ -319,7 +361,6 @@ def main():
             parser.exit(1, f"Recognized earlier setup at {target}. Rerun with --update to back up and replace it.\n")
         retired.append((target, old))
 
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     for target, contents, old in changes:
         action = "Already installed" if old == contents else "Update" if old is not None else "Install"
         if args.dry_run or old == contents:
@@ -327,25 +368,12 @@ def main():
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         if old is not None:
-            backup = target.with_name(target.name + ".bak-" + stamp)
-            with backup.open("xb") as output:
-                output.write(old)
-            print(f"Backup: {backup}")
+            write_backup(target, old, stamp)
         if old is None:
             with target.open("xb") as output:
                 output.write(contents)
         else:
-            # Replace a complete file, so an interrupted write cannot truncate it.
-            temporary_path = None
-            try:
-                with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as output:
-                    temporary_path = Path(output.name)
-                    output.write(contents)
-                shutil.copymode(target, temporary_path)
-                temporary_path.replace(target)
-            finally:
-                if temporary_path is not None and temporary_path.exists():
-                    temporary_path.unlink()
+            replace_file(target, contents)
         print(f"{action}: {target}")
 
     for target, old in retired:

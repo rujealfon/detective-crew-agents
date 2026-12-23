@@ -202,11 +202,17 @@ class UninstallTests(unittest.TestCase):
                           if not name.startswith(".config/opencode/")})
 
         removed = self.run_command("--tool", "opencode", "--uninstall")
-        self.assertEqual(removed.returncode, 1, removed.stderr)
+        self.assertEqual(removed.returncode, 0, removed.stderr)
         self.assertFalse(consultant.exists())
-        self.assertEqual(self.snapshot(self.home), {
-            **{name: data for name, data in before.items()
-               if not name.startswith(".config/opencode/") or name.endswith("opencode.jsonc")},
+        for name in ("explore", "general"):
+            del personal["agents"][name]
+        self.assertEqual(json.loads(config.read_text()), personal)
+        remaining = self.snapshot(self.home)
+        del remaining[str(config.relative_to(self.home))]
+        (config_backup,) = [name for name in remaining if "opencode.jsonc.bak-" in name]
+        self.assertEqual(remaining.pop(config_backup), before[str(config.relative_to(self.home))])
+        self.assertEqual(remaining, {
+            **{name: data for name, data in before.items() if not name.startswith(".config/opencode/")},
             **backups,
         })
 
@@ -782,18 +788,105 @@ class UninstallTests(unittest.TestCase):
         self.assertEqual(len(backups), 1)
         self.assertEqual(backups[0].read_bytes(), previous)
 
-    def test_customized_opencode_jsonc_blocks_update_and_is_preserved_on_uninstall(self):
+    def test_commented_opencode_config_is_accepted_and_uninstall_keeps_the_comment(self):
         config = self.home / ".config/opencode/opencode.jsonc"
         config.write_text(config.read_text() + "\n// Personal settings\n")
-        before = {path: path.read_bytes() for path in self.installed_files}
+        before = config.read_bytes()
         upgraded = self.run_command("--update")
-        self.assertEqual(upgraded.returncode, 1)
-        self.assertEqual({path: path.read_bytes() for path in before}, before)
+        self.assertEqual(upgraded.returncode, 0, upgraded.stderr)
+        self.assertEqual(config.read_bytes(), before)
 
         removed = self.run_command("--uninstall")
-        self.assertEqual(removed.returncode, 1)
-        self.assertEqual(config.read_bytes(), before[config])
+        self.assertEqual(removed.returncode, 0, removed.stdout)
+        self.assertEqual(
+            config.read_text(),
+            '{\n  "$schema": "https://opencode.ai/config.json"\n}\n\n// Personal settings\n',
+        )
+        backups = list(config.parent.glob(config.name + ".bak-*"))
+        self.assertEqual([path.read_bytes() for path in backups], [before])
         self.assertTrue(all(not path.exists() for path in self.installed_files if path != config))
+
+    OLD_PERSONAL_CONFIG = """{
+  // My settings
+  "mcp": { "x": { "type": "local", "command": ["x"] } }, /* keep */
+  "agents": {
+    "explore": {
+      "model": "opencode-go/deepseek-v4.1-flash#high", // fast
+      "steps": 40,
+      "description": "Use for tracing behavior, dependencies, and likely causes across files without edits. Prefer runner for bounded factual lookups.",
+      "temperature": 0.2,
+    },
+    "general": %s,
+  },
+}
+"""
+
+    def write_old_personal_config(self):
+        """Write the released 40-step explore settings into a personal config."""
+        config = self.home / ".config/opencode/opencode.jsonc"
+        general = json.loads(config.read_text())["agents"]["general"]
+        contents = self.OLD_PERSONAL_CONFIG % json.dumps(general)
+        config.write_text(contents)
+        return config, contents
+
+    def test_update_edits_only_managed_agent_values_in_a_personal_config(self):
+        config, contents = self.write_old_personal_config()
+        config.chmod(0o600)
+        before = self.snapshot(self.home)
+        self.assertIn("edit only those settings", self.run_command("--tool", "opencode").stderr)
+        for arguments, code in (((), 1), (("--update", "--dry-run"), 0)):
+            result = self.run_command("--tool", "opencode", *arguments)
+            self.assertEqual(result.returncode, code, result.stderr)
+            self.assertEqual(self.snapshot(self.home), before)
+
+        for _ in range(2):
+            result = self.run_command("--tool", "opencode", "--update")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(config.read_text(), contents.replace('"steps": 40', '"steps": 60'))
+            backups = list(config.parent.glob(config.name + ".bak-*"))
+            self.assertEqual([path.read_text() for path in backups], [contents])
+            for path in (config, *backups):
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
+    def test_uninstall_keeps_unrelated_settings_in_an_old_personal_config(self):
+        config, contents = self.write_old_personal_config()
+        before = self.snapshot(self.home)
+        preview = self.run_command("--tool", "opencode", "--uninstall", "--dry-run")
+        self.assertEqual(preview.returncode, 0, preview.stdout)
+        self.assertEqual(self.snapshot(self.home), before)
+
+        removed = self.run_command("--tool", "opencode", "--uninstall")
+        self.assertEqual(removed.returncode, 0, removed.stdout)
+        self.assertEqual(config.read_text(), """{
+  // My settings
+  "mcp": { "x": { "type": "local", "command": ["x"] } }, /* keep */
+  "agents": {
+    "explore": {
+      // fast
+      "temperature": 0.2,
+    },
+  },
+}
+""")
+        repeated = self.run_command("--tool", "opencode", "--uninstall")
+        self.assertEqual(repeated.returncode, 0, repeated.stdout)
+        self.assertEqual(len(list(config.parent.glob(config.name + ".bak-*"))), 1)
+        reinstalled = self.run_command("--tool", "opencode", "--update")
+        self.assertEqual(reinstalled.returncode, 0, reinstalled.stderr)
+
+    def test_customized_managed_agent_is_preserved_on_update_and_uninstall(self):
+        config, contents = self.write_old_personal_config()
+        config.write_text(contents.replace('"steps": 40', '"steps": 50'))
+        before = self.snapshot(self.home)
+        result = self.run_command("--tool", "opencode", "--update")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Customized explore agent", result.stderr)
+        self.assertEqual(self.snapshot(self.home), before)
+
+        removed = self.run_command("--tool", "opencode", "--uninstall")
+        self.assertEqual(removed.returncode, 1)
+        self.assertIn("Preserved customized explore agent", removed.stdout)
+        self.assertEqual(config.read_bytes(), before[str(config.relative_to(self.home))])
 
     def test_update_preserves_compatible_personal_opencode_config_exactly(self):
         config = self.home / ".config/opencode/opencode.jsonc"
@@ -812,8 +905,9 @@ class UninstallTests(unittest.TestCase):
                 self.assertEqual(list(config.parent.glob(config.name + ".bak-*")), [])
 
         removed = self.run_command("--uninstall")
-        self.assertEqual(removed.returncode, 1)
-        self.assertEqual(config.read_bytes(), contents)
+        self.assertEqual(removed.returncode, 0, removed.stdout)
+        personal["agents"] = {"explore": {"temperature": 0.2}, "personal": personal["agents"]["personal"]}
+        self.assertEqual(json.loads(config.read_text()), personal)
         self.assertTrue(all(not path.exists() for path in self.installed_files if path != config))
 
     def test_opencode_model_conflict_blocks_update_before_any_write(self):

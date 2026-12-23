@@ -155,14 +155,20 @@ If you have existing personal instructions, review the reported conflict and
 merge the delegation policy into the appropriate instruction file manually.
 Keep your existing instructions. The installer does not perform this merge.
 
-If your customized `~/.config/opencode/opencode.jsonc` uses plain JSON and
-already contains all the specified `explore` and `general` agent fields, the
-installer preserves the entire file and continues. Extra settings, agents,
-and agent fields stay intact. Uninstall still preserves this customized file.
-Otherwise, unless it matches a recorded earlier version that `--update` replaces
-with a backup, it reports a conflict before changing any files. Merge the entries
-under `agents` from [opencode/opencode.jsonc](../opencode/opencode.jsonc) manually.
-Configs with JSONC comments or trailing commas still require manual review.
+A personal `~/.config/opencode/opencode.jsonc` is edited in place. With
+`--update`, the installer backs up the file, then adds or changes only the
+managed `explore` and `general` fields: `model`, `steps`, and `description`.
+Other settings, comments, trailing commas, and formatting stay as they are. If
+those fields already have the current values, the file isn't touched. Without
+`--update`, a config that needs an edit stops the install with exit status `1`.
+The backup keeps the file's permissions, and it can contain any credentials the
+config holds.
+
+The installer stops before changing any files if you customized a managed field,
+meaning the agent matches neither the current settings nor a version in
+[previous-opencode-agents.json](../previous-opencode-agents.json), or if it can't
+parse the file. In that case, merge the entries under `agents` from
+[opencode/opencode.jsonc](../opencode/opencode.jsonc) manually.
 
 Start fresh tool sessions after installing. To preview installation under another
 home directory, add `--target-home /path/to/home --dry-run`. This option is also
@@ -197,7 +203,9 @@ destination was preserved. Missing files are harmless, so you can rerun it.
 
 Customized app settings, credentials, other agents, and upgrade backups stay in place.
 The setup-owned OpenCode `opencode.jsonc` is removed when its contents match
-the current setup or a recorded earlier version.
+the current setup or a recorded earlier version. If it also holds personal
+settings, uninstall backs it up and removes only the managed `explore` and
+`general` fields. If you customized those fields, the whole file is preserved.
 Backups are not restored automatically. To recover an earlier instruction file,
 review its `.bak-<UTC timestamp>` copy and restore or merge it manually. Start
 fresh tool sessions after uninstalling.

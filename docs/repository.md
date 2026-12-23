@@ -54,6 +54,7 @@ detective-crew-agents/
 │   │   ├── pre-revert-chief-inspector.json
 │   │   ├── pre-two-model-opencode.json
 │   │   └── shared-delegation.md
+│   ├── test_opencode_config.py
 │   ├── test_session_usage.py
 │   └── test_uninstall.py
 ├── tools/
@@ -62,8 +63,10 @@ detective-crew-agents/
 ├── CLAUDE.md
 ├── install-agents.py
 ├── install-claude-opencode.py
+├── opencode_config.py
 ├── package.json
 ├── previous-install-hashes.json
+├── previous-opencode-agents.json
 ├── README.md
 └── LICENSE
 ```
@@ -86,11 +89,14 @@ detective-crew-agents/
 | `bin/detective-crew-agents` | `npx` entry point that runs `install-agents.py` |
 | `install-agents.py` | Combined installer and uninstaller for all four tools, or a selected combination |
 | `install-claude-opencode.py` | Compatibility entry point that calls the combined installer |
+| `opencode_config.py` | JSONC editor the installer uses to change only the managed agents in a personal `opencode.jsonc` |
 | `previous-install-hashes.json` | Fingerprints of recognized earlier configurations for safe upgrades |
+| `previous-opencode-agents.json` | Earlier `explore` and `general` settings, for updating personal OpenCode configs |
 | `.github/workflows/ci.yml` | Installer tests on Ubuntu for pushes, pull requests, and manual runs |
 | `.github/workflows/publish.yml` | Runs those tests on `main`, then semantic-release publishes, tags, and creates a GitHub release from the commit title |
 | `tools/session-usage.py` | Read-only local Codex session usage report; not installed or published |
 | `tests/test_uninstall.py` | Tests installation, upgrades, removal, and preservation in temporary home directories |
+| `tests/test_opencode_config.py` | Tests in-place edits of personal OpenCode configs |
 | `tests/test_session_usage.py` | Synthetic tests for the local Codex usage report |
 | `tests/fixtures/shared-delegation.md` | Frozen shared policy for upgrade regression tests |
 | `tests/fixtures/pre-*.json` | Recorded earlier installs for upgrade regression tests |

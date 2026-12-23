@@ -64,6 +64,22 @@ class ReleaseHashesTest(unittest.TestCase):
                 "so --update can replace it.",
             )
 
+        self.check_agent_values(base)
+
+    def check_agent_values(self, base):
+        """Personal configs can only be updated from agent values on record."""
+        source = "opencode/opencode.jsonc"
+        released = json.loads(git("show", f"{base}:{source}").stdout)["agents"]
+        current = json.loads((ROOT / source).read_text())["agents"]
+        previous = json.loads((ROOT / "previous-opencode-agents.json").read_text())
+        for name, settings in released.items():
+            if settings != current.get(name):
+                self.assertIn(
+                    settings, previous.get(name, []),
+                    f"{source} changed the released {name} agent; add its released "
+                    "settings to previous-opencode-agents.json.",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
